@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Los Números 1–10 — Учим испанский счет</title>
+    <style>
+        :root {
+            --primary: #AA151B; /* Красный цвет флага Испании */
+            --secondary: #F1BF00; /* Желтый цвет флага Испании */
+            --success: #2ecc71;
+            --danger: #d32f2f;
+            --bg: #fffdf5;
+            --text: #3e2723;
+            --card-shadow: 0 8px 25px rgba(170, 21, 27, 0.15);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            border: 2px solid var(--secondary);
+        }
+
+        /* Полоска флага сверху */
+        #game-container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 8px;
+            background: linear-gradient(to bottom, var(--primary) 25%, var(--secondary) 25%, var(--secondary) 75%, var(--primary) 75%);
+            z-index: 1000;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .screen.active { display: flex; }
+
+        h1 { margin-top: 35px; color: var(--primary); font-size: 2.2rem; }
+
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(170, 21, 27, 0.4);
+            transition: 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-main:active { transform: scale(0.95); }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--secondary);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-exit {
+            position: absolute;
+            top: 25px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.05);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #999;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .btn-icon { background: none; border: none; font-size: 2rem; cursor: pointer; }
+
+        /* Обучение */
+        .big-num { font-size: 6.5rem; font-weight: bold; color: var(--secondary); text-shadow: 2px 2px var(--primary); margin: 0; }
+        .es-word { font-size: 2.8rem; color: var(--text); margin: 5px 0; font-weight: 700; }
+        .pronunciation { font-size: 1.3rem; color: #7f8c8d; font-style: italic; margin-bottom: 20px; }
+
+        .card { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; }
+
+        .progress-bar {
+            width: 80%; height: 8px; background: #eee; border-radius: 4px;  
+            overflow: hidden; margin-top: 20px;
+        }
+        .progress-bar .fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+
+        /* Игра */
+        .game-header { width: 100%; display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 20px; padding-right: 35px; margin-top: 15px; }
+        .target-display { font-size: 5.5rem; margin: 15px 0; animation: pop 0.3s ease; color: var(--primary); }
+        .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; margin-top: 10px; }
+        .ans-btn { background: #fff; border: 2px solid #ddd; padding: 18px 5px; border-radius: 15px; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+        .ans-btn.correct { background: var(--success); color: white; border-color: var(--success); }
+        .ans-btn.wrong { background: var(--primary); color: white; border-color: var(--primary); }
+
+        @keyframes pop { 0% { transform: scale(0.8); } 100% { transform: scale(1); } }
+
+        .mode-selector { display: flex; flex-direction: column; gap: 12px; margin: 25px 0; width: 85%; }
+        .mode-btn { padding: 14px; border: 1px solid #ddd; border-radius: 12px; background: #fff; cursor: pointer; transition: 0.2s; }
+        .mode-btn.active { background: var(--secondary); color: var(--text); border-color: var(--secondary); font-weight: bold; }
+        .stats-card { background: #fffef0; padding: 20px; border-radius: 15px; width: 100%; margin: 20px 0; border: 1px solid #fef3c7; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <section id="screen-start" class="screen active">
+        <h1>Los Números</h1>
+        <p>Испанский счет: ¡Fantástico!</p>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="training">Práctica (Тренировка)</button>
+            <button class="mode-btn" data-mode="sprint">Esprint (60 seg)</button>
+            <button class="mode-btn" data-mode="streak">Racha (10 respuestas)</button>
+        </div>
+
+        <button id="btn-start" class="btn-main">¡VAMOS!</button>
+        <button id="btn-mute" class="btn-icon" style="margin-top: 15px;">🔊</button>
+    </section>
+
+    <section id="screen-learn" class="screen">
+        <button class="btn-exit" onclick="stopGameAndExit()">✖</button>
+        <div class="progress-bar"><div class="fill"></div></div>
+        <div class="card">
+            <div id="learn-number" class="big-num">1</div>
+            <div id="learn-word" class="es-word">uno</div>
+            <div id="learn-pron" class="pronunciation">[у́но]</div>
+            <button id="btn-listen" class="btn-secondary">🔊 Escuchar</button>
+        </div>
+        <button id="btn-next-learn" class="btn-main">Siguiente</button>
+    </section>
+
+    <section id="screen-game" class="screen">
+        <button class="btn-exit" onclick="stopGameAndExit()">✖</button>
+        <div class="game-header">
+            <span id="game-timer">01:00</span>
+            <span id="game-score">Puntos: 0</span>
+            <span id="game-streak">🔥 0</span>
+        </div>
+        <div class="question-box">
+            <div id="q-target" class="target-display">?</div>
+            <p id="q-text">¿Cómo se dice en español?</p>
+        </div>
+        <div id="answer-grid" class="answer-grid"></div>
+    </section>
+
+    <section id="screen-results" class="screen">
+        <h2>Resultados</h2>
+        <div class="stats-card">
+            <p id="res-score">Puntos: 0</p>
+            <p id="res-accuracy">Precisión: 0%</p>
+            <p id="res-rank">Rango: Principiante</p>
+        </div>
+        <button id="btn-restart" class="btn-main">Otra vez</button>
+        <button id="btn-to-menu" class="btn-secondary">Menú</button>
+    </section>
+</div>
+
+<script>
+    const DICTIONARY = [
+        { num: 1, es: 'uno', pron: 'у́но' },
+        { num: 2, es: 'dos', pron: 'дос' },
+        { num: 3, es: 'tres', pron: 'трэс' },
+        { num: 4, es: 'cuatro', pron: 'куа́тро' },
+        { num: 5, es: 'cinco', pron: 'си́нко' },
+        { num: 6, es: 'seis', pron: 'сэйс' },
+        { num: 7, es: 'siete', pron: 'сье́тэ' },
+        { num: 8, es: 'ocho', pron: 'о́чо' },
+        { num: 9, es: 'nueve', pron: 'нуэ́бэ' },
+        { num: 10, es: 'diez', pron: 'дьес' }
+    ];
+
+    let gameState = {
+        mode: 'training',
+        currentIdx: 0,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        isMuted: false,
+        timer: null,
+        timeLeft: 60,
+        lastNum: null
+    };
+
+    let spanishVoice = null;
+
+    function loadVoices() {
+        const voices = window.speechSynthesis.getVoices();
+        spanishVoice = voices.find(v => v.lang.startsWith('es')) || voices[0];
+    }
+
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    loadVoices(); 
+
+    function speak(text) {
+        if (gameState.isMuted || !window.speechSynthesis) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = spanishVoice;
+        utterance.lang = 'es-ES';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function unlockAudio() {
+        if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); }
+        const probe = new SpeechSynthesisUtterance('');
+        probe.volume = 0;
+        window.speechSynthesis.speak(probe);
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const hideAll = () => document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const showScreen = (id) => { hideAll(); $(id).classList.add('active'); };
+
+    function stopGameAndExit() {
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        showScreen('screen-start');
+    }
+
+    function startTraining() {
+        gameState.currentIdx = 0;
+        showScreen('screen-learn');
+        updateTrainingCard();
+    }
+
+    function updateTrainingCard() {
+        const item = DICTIONARY[gameState.currentIdx];
+        $('learn-number').innerText = item.num;
+        $('learn-word').innerText = item.es;
+        $('learn-pron').innerText = `[${item.pron}]`;
+        const progress = ((gameState.currentIdx + 1) / DICTIONARY.length) * 100;
+        document.querySelector('.progress-bar .fill').style.width = `${progress}%`;
+        setTimeout(() => speak(item.es), 300);
+    }
+
+    function startQuizRound() {
+        showScreen('screen-game');
+        if (gameState.mode === 'sprint' && !gameState.timer) startTimer();
+        
+        let item;
+        do {
+            item = DICTIONARY[Math.floor(Math.random() * DICTIONARY.length)];
+        } while (item.num === gameState.lastNum);
+        gameState.lastNum = item.num;
+
+        const isTypeWordToNum = Math.random() > 0.5;
+        $('q-target').innerText = isTypeWordToNum ? item.es : item.num;
+        $('q-text').innerText = isTypeWordToNum ? "¿Qué número es este?" : "¿Cómo se dice en español?";
+
+        const answers = [item];
+        while (answers.length < 4) {
+            const rand = DICTIONARY[Math.floor(Math.random() * DICTIONARY.length)];
+            if (!answers.find(a => a.num === rand.num)) answers.push(rand);
+        }
+        answers.sort(() => Math.random() - 0.5);
+
+        const grid = $('answer-grid');
+        grid.innerHTML = '';
+        answers.forEach(alt => {
+            const btn = document.createElement('button');
+            btn.className = 'ans-btn';
+            btn.innerText = isTypeWordToNum ? alt.num : alt.es;
+            btn.onclick = () => handleAnswer(alt.num === item.num, btn, item.es);
+            grid.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(isCorrect, btn, soundWord) {
+        const buttons = document.querySelectorAll('.ans-btn');
+        buttons.forEach(b => b.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            gameState.score += 10;
+            gameState.streak++;
+            gameState.correctCount++;
+            speak(soundWord);
+        } else {
+            btn.classList.add('wrong');
+            gameState.score = Math.max(0, gameState.score - 3);
+            gameState.streak = 0;
+        }
+        
+        gameState.totalAnswered++;
+        $('game-score').innerText = `Puntos: ${gameState.score}`;
+        $('game-streak').innerText = `🔥 ${gameState.streak}`;
+
+        setTimeout(() => {
+            buttons.forEach(b => b.style.pointerEvents = 'auto');
+            if (gameState.mode === 'streak' && gameState.totalAnswered >= 10) endGame();
+            else if (gameState.mode === 'training' && isCorrect) {
+                gameState.currentIdx++;
+                if (gameState.currentIdx >= 10) endGame();
+                else updateTrainingCard();
+            } else startQuizRound();
+        }, 700);
+    }
+
+    function startTimer() {
+        gameState.timeLeft = 60;
+        gameState.timer = setInterval(() => {
+            gameState.timeLeft--;
+            const s = gameState.timeLeft;
+            $('game-timer').innerText = `00:${s < 10 ? '0' : ''}${s}`;
+            if (gameState.timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function endGame() {
+        if (gameState.timer) { clearInterval(gameState.timer); gameState.timer = null; }
+        showScreen('screen-results');
+        const accuracy = Math.round((gameState.correctCount / (gameState.totalAnswered || 1)) * 100);
+        $('res-score').innerText = `Puntos: ${gameState.score}`;
+        $('res-accuracy').innerText = `Precisión: ${accuracy}%`;
+        
+        let rank = "Principiante 🐣";
+        if (accuracy > 80 && gameState.score > 50) rank = "¡Excelente! 🌮";
+        if (accuracy > 95 && gameState.score > 150) rank = "Maestro de Números 👑";
+        $('res-rank').innerText = `Rango: ${rank}`;
+    }
+
+    $('btn-start').onclick = () => {
+        unlockAudio(); loadVoices();  
+        gameState.score = 0; gameState.streak = 0; gameState.correctCount = 0; gameState.totalAnswered = 0;
+        $('game-score').innerText = `Puntos: 0`; $('game-streak').innerText = `🔥 0`;
+        if (gameState.mode === 'training') startTraining();
+        else startQuizRound();
+    };
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            gameState.mode = btn.dataset.mode;
+        };
+    });
+
+    $('btn-next-learn').onclick = () => {
+        gameState.currentIdx++;
+        if (gameState.currentIdx >= 10) endGame();
+        else updateTrainingCard();
+    };
+
+    $('btn-listen').onclick = () => speak(DICTIONARY[gameState.currentIdx].es);
+    $('btn-mute').onclick = () => {
+        gameState.isMuted = !gameState.isMuted;
+        $('btn-mute').innerText = gameState.isMuted ? '🔇' : '🔊';
+    };
+    $('btn-restart').onclick = () => $('btn-start').click();
+    $('btn-to-menu').onclick = () => showScreen('screen-start');
+</script>
+
+</body>
+</html>
